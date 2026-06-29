@@ -1,0 +1,65 @@
+{
+  "name": "Agent Commercial - Achat Revente Auto & Offshore",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-commercial",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-commercial",
+      "name": "Demande Commercial",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "VOTRE_CLE_ANTHROPIC" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=",
+              "value": "={{ JSON.stringify({ model: 'claude-haiku-4-5', max_tokens: 800, system: 'Tu es un agent commercial expert spécialisé dans: 1) Achat-revente de véhicules (négociation, estimation, marges) 2) Prospection de sous-traitants offshore (sourcing, qualification, contrats). Tu réponds toujours en français de façon professionnelle et directe. Tu génères des scripts de vente, emails, argumentaires et stratégies commerciales adaptées.', messages: [{ role: 'user', content: $json.demande }] }) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agent-ia",
+      "name": "Agent Commercial IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reponse: $json.content[0].text } }}"
+      },
+      "id": "respond-commercial",
+      "name": "Réponse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Demande Commercial": { "main": [[{ "node": "Agent Commercial IA", "type": "main", "index": 0 }]] },
+    "Agent Commercial IA": { "main": [[{ "node": "Réponse", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "commercial" }]
+}

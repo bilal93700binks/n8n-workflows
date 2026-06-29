@@ -1,0 +1,60 @@
+{
+  "name": "Agent Suivi Leads - CRM Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nouveau-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-lead",
+      "name": "Nouveau Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "page",
+        "operation": "create",
+        "databaseId": "VOTRE_DATABASE_NOTION_ID",
+        "title": "={{ $json.nom + ' - ' + $json.societe }}",
+        "propertiesUi": {
+          "propertyValues": [
+            { "key": "Nom", "value": "={{ $json.nom }}" },
+            { "key": "Société", "value": "={{ $json.societe }}" },
+            { "key": "Email", "value": "={{ $json.email }}" },
+            { "key": "Téléphone", "value": "={{ $json.telephone }}" },
+            { "key": "Besoin", "value": "={{ $json.besoin }}" },
+            { "key": "Statut", "value": "Nouveau" },
+            { "key": "Source", "value": "={{ $json.source || 'Manuel' }}" }
+          ]
+        }
+      },
+      "id": "create-notion",
+      "name": "Créer Fiche Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, notion_page: $json.id, lead: $('Nouveau Lead').item.json.nom } }}"
+      },
+      "id": "respond-lead",
+      "name": "Confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Nouveau Lead": { "main": [[{ "node": "Créer Fiche Notion", "type": "main", "index": 0 }]] },
+    "Créer Fiche Notion": { "main": [[{ "node": "Confirmation", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "crm" }]
+}

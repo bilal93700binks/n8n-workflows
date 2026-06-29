@@ -1,0 +1,65 @@
+{
+  "name": "Agent Prospection - Achat Revente Auto",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "prospection",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Nouveau Prospect",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "VOTRE_CLE_ANTHROPIC" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=",
+              "value": "={{ JSON.stringify({ model: 'claude-haiku-4-5', max_tokens: 500, messages: [{ role: 'user', content: 'Tu es un commercial expert en achat-revente de voitures. Rédige un email de prospection court et percutant pour ce prospect: Nom: ' + $json.nom + ', Société: ' + $json.societe + ', Besoin: ' + $json.besoin + '. Email en français, professionnel, 3 paragraphes max.' }] }) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-email",
+      "name": "Générer Email IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { email_genere: $json.content[0].text, prospect: $('Nouveau Prospect').item.json.nom } }}"
+      },
+      "id": "respond",
+      "name": "Retourner Email",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Nouveau Prospect": { "main": [[{ "node": "Générer Email IA", "type": "main", "index": 0 }]] },
+    "Générer Email IA": { "main": [[{ "node": "Retourner Email", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "commercial" }]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Agent Stock Voitures",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stock-voiture",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-stock",
+      "name": "Nouvelle Voiture",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "page",
+        "operation": "create",
+        "databaseId": "VOTRE_DATABASE_STOCK_ID",
+        "title": "={{ $json.marque + ' ' + $json.modele + ' ' + $json.annee }}",
+        "propertiesUi": {
+          "propertyValues": [
+            { "key": "Marque", "value": "={{ $json.marque }}" },
+            { "key": "Modèle", "value": "={{ $json.modele }}" },
+            { "key": "Année", "value": "={{ $json.annee }}" },
+            { "key": "Prix Achat", "value": "={{ $json.prix_achat }}" },
+            { "key": "Prix Vente", "value": "={{ $json.prix_vente }}" },
+            { "key": "Kilométrage", "value": "={{ $json.kilometrage }}" },
+            { "key": "Statut", "value": "En stock" },
+            { "key": "Date Entrée", "value": "={{ new Date().toISOString().split('T')[0] }}" }
+          ]
+        }
+      },
+      "id": "create-stock",
+      "name": "Ajouter au Stock Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, vehicule: $('Nouvelle Voiture').item.json.marque + ' ' + $('Nouvelle Voiture').item.json.modele } }}"
+      },
+      "id": "respond-stock",
+      "name": "Confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Nouvelle Voiture": { "main": [[{ "node": "Ajouter au Stock Notion", "type": "main", "index": 0 }]] },
+    "Ajouter au Stock Notion": { "main": [[{ "node": "Confirmation", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "stock" }]
+}
